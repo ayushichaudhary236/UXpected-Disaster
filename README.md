@@ -7,7 +7,7 @@
 A deliberately frustrating, chaotic, and humorous railway ticket-booking simulator inspired by the peak-hour Tatkal booking experience. Every normal action is turned into an absurd mini-game—yet the app is engineered to **never lose user data** and **always guarantee a completed mock ticket**.
 
 🔗 **Live Demo:** https://ayushichaudhary236.github.io/UXpected-Disaster/  
-🎥 **Demo Video:** See `demo.mp4` in this repository.
+🎥 **Demo Video:** See `final_demo.mp4.mp4` in this repository.
 
 ---
 
