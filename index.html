@@ -1,0 +1,2249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IRCTC-HELL: Tatkal Torture Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fffae6;
+      --card: #ffffff;
+      --ink: #1a1a2e;
+      --accent: #6c2bd9;
+      --accent-2: #e11d48;
+      --rail-blue: #003580;
+      --rail-orange: #f97316;
+      --border: #1a1a2e;
+      --muted: #64748b;
+      --ok: #16a34a;
+      --warn: #d97706;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      transition: background 0.3s, color 0.3s;
+      overflow-x: hidden;
+    }
+
+    body.terminal-theme {
+      --bg: #050a05;
+      --card: #0b160b;
+      --ink: #39ff14;
+      --accent: #39ff14;
+      --accent-2: #ff3b3b;
+      --rail-blue: #0f290f;
+      --border: #39ff14;
+      font-family: 'VT323', monospace !important;
+    }
+
+    body.dark-betrayal {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --ink: #f8fafc;
+      --border: #38bdf8;
+    }
+
+    .pixel { font-family: 'Press Start 2P', monospace; }
+    .retro { font-family: 'VT323', monospace; font-size: 1.25rem; }
+
+    @keyframes quake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-6px, 4px); }
+      40% { transform: translate(6px, -4px); }
+      60% { transform: translate(-4px, -3px); }
+      80% { transform: translate(4px, 3px); }
+    }
+    .earthquake { animation: quake 0.42s ease-in-out; }
+
+    /* Header */
+    header {
+      background: var(--rail-blue);
+      color: #fff;
+      padding: 12px 18px;
+      border-bottom: 4px solid var(--rail-orange);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+    }
+    .badge-demo {
+      background: var(--rail-orange);
+      color: #fff;
+      font-size: 0.7rem;
+      padding: 3px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      padding: 8px 14px;
+      font-weight: 700;
+      border-radius: 6px;
+      box-shadow: 3px 3px 0 var(--border);
+      transition: transform 0.08s, box-shadow 0.08s;
+    }
+    button:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--border);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-danger {
+      background: var(--accent-2);
+      color: #fff;
+    }
+    .btn-ok {
+      background: var(--ok);
+      color: #fff;
+    }
+    .btn-warn {
+      background: var(--rail-orange);
+      color: #fff;
+    }
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+
+    /* Stepper */
+    .stepper {
+      max-width: 960px;
+      margin: 16px auto 0;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+    .step-pill {
+      background: var(--card);
+      border: 2px solid var(--border);
+      padding: 7px 6px;
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border-radius: 6px;
+      opacity: 0.55;
+    }
+    .step-pill.active {
+      background: var(--rail-orange);
+      color: #fff;
+      opacity: 1;
+      box-shadow: 2px 2px 0 var(--border);
+    }
+    .step-pill.done {
+      background: #dcfce7;
+      color: #14532d;
+      opacity: 1;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 960px;
+      margin: 16px auto 90px;
+      padding: 0 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 3px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 6px 6px 0 var(--border);
+      margin-bottom: 18px;
+    }
+    .step-section { display: none; }
+    .step-section.active { display: block; }
+
+    h2 {
+      margin-top: 0;
+      font-size: 1.05rem;
+      color: var(--accent);
+      line-height: 1.5;
+    }
+    .sub-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .alert-box {
+      background: #fef3c7;
+      border: 2px solid #d97706;
+      color: #78350f;
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin: 10px 0;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .error-inline {
+      background: #fee2e2;
+      border: 2px solid #dc2626;
+      color: #7f1d1d;
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin-top: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    /* Inputs */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin: 14px 0;
+    }
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 1rem;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .decoded-tag {
+      margin-top: 6px;
+      font-family: 'VT323', monospace;
+      font-size: 1.2rem;
+      color: var(--rail-blue);
+      background: #eff6ff;
+      padding: 4px 8px;
+      border: 1px dashed var(--rail-blue);
+      border-radius: 4px;
+    }
+
+    /* Dodging Arena */
+    .dodge-arena {
+      position: relative;
+      height: 110px;
+      border: 2px dashed #94a3b8;
+      border-radius: 8px;
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #f8fafc;
+    }
+    #searchBtn {
+      position: relative;
+      transition: transform 0.14s ease-out;
+    }
+
+    /* Train Result Card */
+    .train-card {
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      background: #f8fafc;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    /* Seat Map */
+    .coach-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .seat {
+      padding: 12px 6px;
+      text-align: center;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-weight: 800;
+      background: #dcfce7;
+      color: #14532d;
+      position: relative;
+      transition: transform 0.12s;
+      user-select: none;
+    }
+    .seat.unavailable {
+      background: #e2e8f0;
+      color: #64748b;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .seat.elderly {
+      background: #fed7aa;
+      color: #7c2d12;
+      cursor: not-allowed;
+    }
+    .seat.frozen {
+      background: #bae6fd;
+      color: #0c4a6e;
+      cursor: not-allowed;
+      border-style: dashed;
+    }
+    .seat.selected {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 0 3px #facc15;
+    }
+
+    /* Shuffling Alphabet & Date/Month */
+    .alpha-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .alpha-btn {
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+    .num-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .picked-chip {
+      display: inline-block;
+      background: #1a1a2e;
+      color: #facc15;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-family: 'VT323', monospace;
+      font-size: 1.4rem;
+      letter-spacing: 2px;
+      min-width: 140px;
+    }
+
+    /* Plinko Canvas */
+    .plinko-wrap {
+      background: #fffae6;
+      border: 3px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      margin-top: 14px;
+    }
+    #plinkoCanvas {
+      background: #000;
+      border: 4px dashed #22c55e;
+      max-width: 100%;
+      height: auto;
+      cursor: crosshair;
+      display: block;
+      margin: 10px auto;
+    }
+    .berth-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .berth-btn.fake-disabled {
+      background: #e2e8f0;
+      color: #64748b;
+      border-style: dashed;
+    }
+    .berth-btn.active-berth {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Terms */
+    .terms-box {
+      height: 240px;
+      overflow-y: auto;
+      border: 3px solid var(--border);
+      padding: 14px;
+      background: #fafafa;
+      border-radius: 8px;
+      line-height: 1.6;
+      font-size: 0.92rem;
+    }
+
+    /* Payment PIN & OTP */
+    .pin-display {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 1.4rem;
+      letter-spacing: 10px;
+      background: #0f172a;
+      color: #38bdf8;
+      padding: 12px;
+      border-radius: 8px;
+      text-align: center;
+      margin: 10px 0;
+    }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      max-width: 340px;
+      margin: 10px auto;
+    }
+    .otp-banner {
+      background: #1a1a2e;
+      color: #facc15;
+      border: 3px dashed #facc15;
+      padding: 12px;
+      border-radius: 8px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .wheel-box {
+      width: 130px;
+      height: 130px;
+      margin: 12px auto;
+      border: 5px solid var(--border);
+      border-radius: 14px;
+      background: #000;
+      color: #39ff14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 3.2rem;
+      box-shadow: inset 0 0 20px rgba(57, 255, 20, 0.35);
+    }
+
+    /* Overlays & Modals */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .overlay.show { display: flex; }
+    .modal {
+      background: var(--card);
+      color: var(--ink);
+      border: 4px solid var(--border);
+      border-radius: 10px;
+      max-width: 480px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 8px 8px 0 var(--border);
+      text-align: center;
+    }
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* Loading Bar */
+    .progress-track {
+      width: 100%;
+      height: 24px;
+      background: #e2e8f0;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      margin: 14px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6c2bd9, #f97316);
+      transition: width 0.25s;
+    }
+
+    /* BSOD */
+    #bsod {
+      position: fixed;
+      inset: 0;
+      background: #0000aa;
+      color: #ffffff;
+      font-family: 'VT323', monospace;
+      font-size: 1.5rem;
+      padding: 40px 24px;
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    #bsod.show { display: flex; }
+
+    /* Toast */
+    #toastBox {
+      position: fixed;
+      top: 72px;
+      right: 16px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 300px;
+      pointer-events: none;
+    }
+    .toast {
+      background: #1a1a2e;
+      color: #fff;
+      border-left: 5px solid var(--rail-orange);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    /* Chintu Chat */
+    #chintuFab {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 80;
+      background: var(--rail-orange);
+      color: #fff;
+      border-radius: 999px;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+    }
+    #chintuBox {
+      position: fixed;
+      bottom: 72px;
+      right: 18px;
+      width: 320px;
+      max-width: calc(100vw - 32px);
+      background: var(--card);
+      border: 3px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 6px 6px 0 var(--border);
+      z-index: 85;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #chintuBox.open { display: flex; }
+    .chintu-head {
+      background: var(--rail-blue);
+      color: #fff;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+    .chintu-msgs {
+      height: 230px;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #f8fafc;
+      font-size: 0.85rem;
+    }
+    .msg {
+      padding: 7px 10px;
+      border-radius: 8px;
+      max-width: 88%;
+      line-height: 1.35;
+    }
+    .msg.bot {
+      background: #e0e7ff;
+      color: #1e1b4b;
+      align-self: flex-start;
+    }
+    .msg.user {
+      background: #1a1a2e;
+      color: #fff;
+      align-self: flex-end;
+    }
+    .chintu-input {
+      display: flex;
+      gap: 6px;
+      padding: 8px;
+      border-top: 2px solid var(--border);
+      background: var(--card);
+    }
+    .chintu-input input {
+      flex: 1;
+      padding: 6px 8px;
+      font-size: 0.85rem;
+    }
+
+    /* Demo Mode Toolbar */
+    #demoBar {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      z-index: 75;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 2px solid #38bdf8;
+      border-radius: 8px;
+      padding: 10px;
+      display: none;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      max-width: 520px;
+      box-shadow: 4px 4px 0 #38bdf8;
+    }
+    #demoBar.show { display: flex; }
+    #demoBar select {
+      padding: 5px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    /* Ticket & Cert */
+    .ticket-box {
+      border: 3px dashed var(--rail-blue);
+      background: #eff6ff;
+      padding: 16px;
+      border-radius: 8px;
+      margin: 12px 0;
+    }
+    .cert-box {
+      border: 4px double #b45309;
+      background: #fffbeb;
+      padding: 18px;
+      border-radius: 8px;
+      text-align: center;
+      margin: 12px 0;
+    }
+
+    @media (max-width: 640px) {
+      .stepper { grid-template-columns: repeat(3, 1fr); }
+      .coach-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span style="font-size:1.5rem">🚂</span>
+    <div>
+      <h1 class="pixel">IRCTC-HELL</h1>
+      <div style="font-size:0.72rem;opacity:0.85">Tatkal Torture Portal • Fictional Hackathon Demo</div>
+    </div>
+  </div>
+  <div class="header-controls">
+    <button id="soundToggle" class="btn-sm">🔇 Sound: OFF</button>
+    <button id="demoToggle" class="btn-sm btn-warn">⚡ Demo Mode: OFF</button>
+    <button id="resetAllBtn" class="btn-sm btn-danger">♻ Reset</button>
+  </div>
+</header>
+
+<div class="stepper" id="stepper">
+  <div class="step-pill active" data-step="1">1. Search</div>
+  <div class="step-pill" data-step="2">2. Seats</div>
+  <div class="step-pill" data-step="3">3. Passenger</div>
+  <div class="step-pill" data-step="4">4. Terms</div>
+  <div class="step-pill" data-step="5">5. Payment</div>
+  <div class="step-pill" data-step="6">6. Ticket</div>
+</div>
+
+<main>
+  <!-- STEP 1: SEARCH -->
+  <section id="step1" class="step-section active card">
+    <h2 class="pixel">STEP 1: REVERSE-ORDER TRAIN SEARCH</h2>
+    <div class="alert-box">
+      ⚠️ Railway Protocol: Type station names in <strong>EXACT REVERSE ORDER</strong> (e.g., for <code>DELHI</code>, type <code>IHLED</code>; for <code>MUMBAI</code>, type <code>IABMUM</code>). Normal spellings are strictly rejected.
+    </div>
+    <div class="form-grid">
+      <div>
+        <label for="fromInput">From Station (Type Backwards)</label>
+        <input id="fromInput" type="text" placeholder="e.g. IHLED" autocomplete="off" />
+        <div class="sub-note">Our keyboard operates in reverse mode.</div>
+        <div class="decoded-tag">Decoded Station: <strong id="fromDecoded">—</strong></div>
+      </div>
+      <div>
+        <label for="toInput">To Station (Type Backwards)</label>
+        <input id="toInput" type="text" placeholder="e.g. IABMUM" autocomplete="off" />
+        <div class="sub-note">Our keyboard operates in reverse mode.</div>
+        <div class="decoded-tag">Decoded Station: <strong id="toDecoded">—</strong></div>
+      </div>
+    </div>
+    <div id="searchErr" class="error-inline"></div>
+
+    <div class="dodge-arena" id="dodgeArena">
+      <button id="searchBtn" class="btn-primary pixel">SEARCH TRAINS</button>
+    </div>
+    <div id="dodgeMsg" class="sub-note" style="text-align:center;margin-top:6px;"></div>
+
+    <div id="trainResults" style="display:none;">
+      <div class="train-card">
+        <div>
+          <div class="pixel" style="font-size:0.8rem;color:var(--rail-blue)">12952 • TATKAL EXPRESS OF SUFFERING</div>
+          <div style="margin-top:6px;font-weight:700" id="routeSummary">DELHI → MUMBAI</div>
+          <div class="sub-note">Departs: Whenever it feels like • Arrival: Emotionally uncertain • Fare: ₹1,420 (Fictional)</div>
+        </div>
+        <button id="selectTrainBtn" class="btn-ok">BOOK THIS TRAIN →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 2: SEATS -->
+  <section id="step2" class="step-section card">
+    <h2 class="pixel">STEP 2: SEAT SELECTION (COACH S-99)</h2>
+    <p class="sub-note">Hovering may cause seats to vanish. First click may be claimed by Sharma Ji (👴). Refusing to stand for elders permanently freezes the seat (❄️).</p>
+    <div id="seatToastInline" class="alert-box" style="display:none;"></div>
+    <div class="coach-grid" id="coachGrid"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <div>Selected Seat: <strong id="selectedSeatLabel">NONE</strong></div>
+      <div style="display:flex;gap:8px;">
+        <button onclick="goStep(1)">← Back</button>
+        <button id="toStep3Btn" class="btn-primary" disabled>Continue to Passenger →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3: PASSENGER DETAILS -->
+  <section id="step3" class="step-section card">
+    <h2 class="pixel">STEP 3: PASSENGER DETAILS</h2>
+
+    <!-- Shuffling Alphabet Name Picker -->
+    <div style="margin-bottom:18px;">
+      <label>Passenger Name (Letters reshuffle after EVERY click)</label>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;">
+        <span class="picked-chip" id="nameDisplay">_</span>
+        <button id="nameSpaceBtn" class="btn-sm">SPACE</button>
+        <button id="nameBackBtn" class="btn-sm btn-warn">⌫ BACK</button>
+        <button id="nameClearBtn" class="btn-sm btn-danger">CLEAR</button>
+      </div>
+      <div class="alpha-grid" id="alphaGrid"></div>
+    </div>
+
+    <!-- Shuffled Day & Month -->
+    <div class="form-grid">
+      <div>
+        <label>Birth Day (Shuffled 1–31): <strong id="dayPicked">NONE</strong></label>
+        <div class="num-grid" id="dayGrid"></div>
+      </div>
+      <div>
+        <label>Birth Month (Shuffled): <strong id="monthPicked">NONE</strong></label>
+        <div class="month-grid" id="monthGrid"></div>
+      </div>
+    </div>
+
+    <!-- Birth Year Drop Plinko -->
+    <div class="plinko-wrap">
+      <div class="pixel" style="color:#6c2bd9;font-size:0.9rem;">🕹️ BIRTH YEAR DROP (1950 – 2026)</div>
+      <div class="sub-note">Click the top zone of the black board to drop a ball. Anti-stuck physics enabled.</div>
+      <canvas id="plinkoCanvas" width="700" height="420"></canvas>
+      <div style="font-weight:800;margin:8px 0;">
+        Selected Birth Year: <span id="yearPicked" class="pixel" style="color:var(--accent-2)">NONE</span>
+      </div>
+      <div id="plinkoMsg" class="sub-note" style="min-height:20px;font-weight:700;color:#b45309;"></div>
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:8px;">
+        <button id="resetBallsBtn" class="btn-warn">RESET BALLS</button>
+        <button id="tryAgainYearBtn" class="btn-danger">🔄 TRY AGAIN (Not My Birth Year)</button>
+      </div>
+    </div>
+
+    <!-- Berth Selection -->
+    <div style="margin-top:18px;">
+      <label>Preferred Berth: <strong id="berthPicked">NONE</strong></label>
+      <div class="berth-row" id="berthRow"></div>
+      <div id="berthMsg" class="sub-note" style="color:#b91c1c;font-weight:700;min-height:18px;margin-top:4px;"></div>
+    </div>
+
+    <div id="step3Err" class="error-inline"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:16px;">
+      <button onclick="goStep(2)">← Back</button>
+      <button id="toStep4Btn" class="btn-primary">Continue to Terms →</button>
+    </div>
+  </section>
+
+  <!-- STEP 4: TERMS -->
+  <section id="step4" class="step-section card">
+    <h2 class="pixel">STEP 4: TERMS &amp; CONDITIONS</h2>
+    <p class="sub-note">Scroll calmly to the bottom. Scrolling too fast resets you to the top.</p>
+    <div id="scrollWarn" class="error-inline"></div>
+    <div class="terms-box" id="termsBox"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;">
+      <button onclick="goStep(3)">← Back</button>
+      <button id="acceptTermsBtn" class="btn-primary" disabled>I Have Read All 47 Pages →</button>
+    </div>
+  </section>
+
+  <!-- STEP 5: PAYMENT -->
+  <section id="step5" class="step-section card">
+    <h2 class="pixel">STEP 5: FICTIONAL PAYMENT &amp; OTP SPIN</h2>
+    <div class="alert-box">💳 Fictional payment only. No real money or real card details are ever collected.</div>
+
+    <!-- Sub-step A: Reshuffling PIN -->
+    <div id="pinStage">
+      <h3 style="margin-bottom:6px;">Part A: Enter Any 4-Digit Fictional PIN (Keypad Shuffles)</h3>
+      <div class="pin-display" id="pinDisplay">_ _ _ _</div>
+      <div class="keypad" id="pinKeypad"></div>
+      <div style="text-align:center;margin-top:8px;">
+        <button id="pinClearBtn" class="btn-sm btn-warn">Clear PIN</button>
+      </div>
+    </div>
+
+    <!-- Sub-step B: Visible 1234 Troll OTP Spin -->
+    <div id="otpStage" style="display:none;">
+      <div class="otp-banner">
+        <div class="pixel" style="font-size:0.8rem;">DEMO OTP CHALLENGE</div>
+        <div style="font-size:1.25rem;font-weight:900;margin-top:6px;">OFFICIAL DEMO OTP: 1 2 3 4</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-weight:800;">Progress: <span id="otpProgress" class="pixel">_ _ _ _</span> (<span id="otpDigitLabel">Digit 1 of 4</span>)</div>
+        <div class="wheel-box" id="otpWheel">?</div>
+        <div class="sub-note">Wheel landed on this number: <strong id="wheelLanded">—</strong></div>
+        <div id="otpMsg" class="sub-note" style="min-height:22px;color:#b91c1c;font-weight:700;margin:6px 0;"></div>
+        <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:8px;">
+          <button id="spinOtpBtn" class="btn-warn">🎰 SPIN WHEEL (Space)</button>
+          <button id="approveOtpBtn" class="btn-ok" disabled>✅ APPROVE DIGIT (Enter)</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;margin-top:18px;">
+      <button onclick="goStep(4)">← Back</button>
+      <button id="payNowBtn" class="btn-primary" style="display:none;">PAY ₹1,420 (FICTIONAL) →</button>
+    </div>
+  </section>
+
+  <!-- STEP 6: CONFIRMATION -->
+  <section id="step6" class="step-section card">
+    <h2 class="pixel">STEP 6: YOU SURVIVED IRCTC-HELL!</h2>
+
+    <div class="ticket-box" id="ticketPreview"></div>
+    <div style="text-align:center;margin-bottom:16px;">
+      <button id="downloadTicketBtn" class="btn-primary">⬇ Download Mock Ticket (PNG)</button>
+    </div>
+
+    <div class="cert-box" id="certPreview"></div>
+    <div style="text-align:center;">
+      <button id="downloadCertBtn" class="btn-ok">🏆 Download Survival Certificate (PNG)</button>
+    </div>
+  </section>
+</main>
+
+<!-- Toast Container -->
+<div id="toastBox"></div>
+
+<!-- Modal Overlay -->
+<div class="overlay" id="modalOverlay">
+  <div class="modal">
+    <h3 id="modalTitle" class="pixel" style="font-size:0.85rem;color:var(--accent-2);margin-top:0;">NOTICE</h3>
+    <p id="modalBody" style="font-weight:600;line-height:1.5;"></p>
+    <div class="modal-actions" id="modalActions"></div>
+  </div>
+</div>
+
+<!-- Loading Overlay -->
+<div class="overlay" id="loadingOverlay">
+  <div class="modal">
+    <div class="pixel" style="font-size:0.85rem;color:var(--rail-blue);">INDIAN RAILWAYS SERVER</div>
+    <div class="progress-track"><div class="progress-fill" id="loadFill"></div></div>
+    <div id="loadPct" class="pixel" style="font-size:1rem;">0%</div>
+    <p id="loadMsg" style="font-weight:700;margin-top:10px;">Connecting...</p>
+  </div>
+</div>
+
+<!-- Fake BSOD -->
+<div id="bsod">
+  <div class="pixel" style="font-size:1.2rem;margin-bottom:16px;">:( IRCTC-HELL RAN INTO A FEELING</div>
+  <div>ERROR CODE: RAILWAY_EMOTION_OVERFLOW 0x0000BEEF</div>
+  <div style="margin-top:12px;">Restarting railway systems... Your booking data is safe (probably).</div>
+</div>
+
+<!-- Chintu Chatbot -->
+<button id="chintuFab">🤖 Ask Chintu</button>
+<div id="chintuBox">
+  <div class="chintu-head">
+    <span>🤖 Chintu — Railway Assistant</span>
+    <button id="chintuClose" class="btn-sm btn-danger" style="padding:2px 8px;">✕</button>
+  </div>
+  <div class="chintu-msgs" id="chintuMsgs">
+    <div class="msg bot">Namaste! I am Chintu. Whatever is broken is 100% your fault. How may I confuse you today?</div>
+  </div>
+  <div class="chintu-input">
+    <input id="chintuInput" type="text" placeholder="Complain to Chintu..." />
+    <button id="chintuSend" class="btn-sm btn-primary">Send</button>
+  </div>
+</div>
+
+<!-- 3-Minute Demo Mode Toolbar -->
+<div id="demoBar">
+  <strong style="font-size:0.78rem;color:#38bdf8;">DEMO CONTROLS:</strong>
+  <button class="btn-sm btn-danger" onclick="triggerBSOD()">BSOD</button>
+  <button class="btn-sm btn-ok" onclick="triggerThemeBetrayal(true)">Terminal</button>
+  <button class="btn-sm btn-warn" onclick="triggerEarthquake()">Quake</button>
+  <select id="demoJump" onchange="demoJumpStep(this.value)">
+    <option value="">Jump to Step...</option>
+    <option value="1">1. Search</option>
+    <option value="2">2. Seats</option>
+    <option value="3">3. Passenger</option>
+    <option value="4">4. Terms</option>
+    <option value="5">5. Payment</option>
+    <option value="6">6. Ticket</option>
+  </select>
+</div>
+
+<script>
+/* =========================================================
+   STATE & SESSION STORAGE (GLOBAL RULE #1)
+   ========================================================= */
+const STORAGE_KEY = 'irctc_hell_state_v2';
+const DEFAULT_STATE = {
+  step: 1,
+  demoMode: false,
+  fromTrue: '',
+  toTrue: '',
+  searchDodges: 0,
+  trainFound: false,
+  seats: [],
+  selectedSeat: null,
+  elderlySnatched: false,
+  passengerName: '',
+  birthDay: null,
+  birthMonth: null,
+  birthYear: null,
+  berth: null,
+  termsAccepted: false,
+  pin: '',
+  otpDigits: ['1', '2', '3', '4'],
+  otpApproved: [null, null, null, null],
+  otpIndex: 0,
+  otpSpinsForDigit: 0,
+  paymentFails: 0,
+  bookingRef: '',
+  telemetry: {
+    clicks: 0,
+    failedAttempts: 0,
+    errors: 0,
+    chintuFights: 0,
+    patienceLost: 0
+  }
+};
+
+let state = loadState();
+function loadState() {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (raw) return Object.assign(structuredClone(DEFAULT_STATE), JSON.parse(raw));
+  } catch (e) {}
+  return structuredClone(DEFAULT_STATE);
+}
+function saveState() {
+  try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+document.addEventListener('click', () => {
+  state.telemetry.clicks++;
+  saveState();
+});
+
+/* =========================================================
+   WEB AUDIO 8-BIT SYNTHESIZER (FEATURE 29)
+   ========================================================= */
+let audioCtx = null;
+let soundOn = false;
+
+function playBeep(freq = 440, dur = 0.08, type = 'square') {
+  if (!soundOn || !audioCtx) return;
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+
+document.getElementById('soundToggle').addEventListener('click', () => {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  soundOn = !soundOn;
+  document.getElementById('soundToggle').textContent = soundOn ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+  if (soundOn) playBeep(660, 0.1);
+});
+
+/* =========================================================
+   DEMO MODE (FEATURE 30)
+   ========================================================= */
+function updateDemoUI() {
+  document.getElementById('demoToggle').textContent = state.demoMode ? '⚡ Demo Mode: ON' : '⚡ Demo Mode: OFF';
+  document.getElementById('demoBar').classList.toggle('show', state.demoMode);
+}
+document.getElementById('demoToggle').addEventListener('click', () => {
+  state.demoMode = !state.demoMode;
+  updateDemoUI();
+  saveState();
+  showToast(state.demoMode ? '3-Minute Hackathon Demo Mode ENABLED.' : 'Demo Mode OFF. Full suffering restored.');
+});
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'd') {
+    e.preventDefault();
+    document.getElementById('demoToggle').click();
+  }
+});
+document.getElementById('resetAllBtn').addEventListener('click', () => {
+  sessionStorage.removeItem(STORAGE_KEY);
+  location.reload();
+});
+
+function demoJumpStep(val) {
+  if (!val) return;
+  const n = Number(val);
+  if (!state.fromTrue) state.fromTrue = 'DELHI';
+  if (!state.toTrue) state.toTrue = 'MUMBAI';
+  if (!state.selectedSeat) state.selectedSeat = 'S99-14';
+  if (!state.passengerName) state.passengerName = 'AARAV SHARMA';
+  if (!state.birthDay) state.birthDay = 15;
+  if (!state.birthMonth) state.birthMonth = 'August';
+  if (!state.birthYear) state.birthYear = 2002;
+  if (!state.berth) state.berth = 'Side Upper';
+  if (!state.bookingRef) state.bookingRef = 'IRCTC-HELL-' + Math.floor(100000 + Math.random() * 900000);
+  goStep(n);
+  document.getElementById('demoJump').value = '';
+}
+
+/* =========================================================
+   NAVIGATION & MODALS
+   ========================================================= */
+function goStep(n) {
+  state.step = n;
+  document.querySelectorAll('.step-section').forEach((s, i) => {
+    s.classList.toggle('active', i + 1 === n);
+  });
+  document.querySelectorAll('.step-pill').forEach((p, i) => {
+    p.classList.toggle('active', i + 1 === n);
+    p.classList.toggle('done', i + 1 < n);
+  });
+  if (n === 2) renderSeats();
+  if (n === 3) initStep3();
+  if (n === 4) initStep4();
+  if (n === 5) initStep5();
+  if (n === 6) renderConfirmation();
+  saveState();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showModal(title, body, buttons) {
+  const ov = document.getElementById('modalOverlay');
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').textContent = body;
+  const act = document.getElementById('modalActions');
+  act.innerHTML = '';
+  buttons.forEach(b => {
+    const btn = document.createElement('button');
+    btn.textContent = b.label;
+    btn.className = b.cls || '';
+    btn.onclick = () => {
+      ov.classList.remove('show');
+      playBeep(520, 0.06);
+      if (b.onClick) b.onClick();
+    };
+    act.appendChild(btn);
+  });
+  ov.classList.add('show');
+}
+
+function runPopupChain(items, onDone) {
+  let idx = 0;
+  function next() {
+    if (idx >= items.length) { onDone(); return; }
+    const item = items[idx++];
+    showModal(item.title || 'CONFIRMATION', item.text, [
+      { label: item.yes || 'Yes', cls: 'btn-primary', onClick: () => { if (item.onYes) item.onYes(); next(); } },
+      { label: item.no || 'No', cls: 'btn-warn', onClick: () => { if (item.onNo) item.onNo(); next(); } }
+    ]);
+  }
+  next();
+}
+
+function showToast(text) {
+  const box = document.getElementById('toastBox');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = text;
+  box.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+/* =========================================================
+   STEP 1: REVERSE-ORDER SEARCH & DODGING BUTTON
+   ========================================================= */
+const KNOWN_STATIONS = [
+  'DELHI', 'MUMBAI', 'CHENNAI', 'KOLKATA', 'BENGALURU', 'BANGALORE',
+  'HYDERABAD', 'PUNE', 'LUCKNOW', 'PRAYAGRAJ', 'PATNA', 'JAIPUR',
+  'HOWRAH', 'KANPUR', 'VARANASI', 'AHMEDABAD', 'NDLS', 'CSMT', 'MAS', 'HWH'
+];
+
+function bindReverseInput(inputId, decodedId, stateKey) {
+  const inp = document.getElementById(inputId);
+  const dec = document.getElementById(decodedId);
+
+  function sync() {
+    const raw = inp.value.toUpperCase().replace(/[^A-Z ]/g, '');
+    inp.value = raw;
+    const reversed = raw.split('').reverse().join('');
+    state[stateKey] = reversed;
+    dec.textContent = reversed || '—';
+    saveState();
+  }
+
+  inp.addEventListener('input', sync);
+  if (state[stateKey]) {
+    inp.value = state[stateKey].split('').reverse().join('');
+    dec.textContent = state[stateKey];
+  }
+}
+bindReverseInput('fromInput', 'fromDecoded', 'fromTrue');
+bindReverseInput('toInput', 'toDecoded', 'toTrue');
+
+const searchBtn = document.getElementById('searchBtn');
+const dodgeMsg = document.getElementById('dodgeMsg');
+
+function dodgeSearch() {
+  if (state.searchDodges >= 3) return;
+  state.searchDodges++;
+  state.telemetry.failedAttempts++;
+  const dx = (Math.random() > 0.5 ? 1 : -1) * (40 + Math.random() * 80);
+  const dy = (Math.random() > 0.5 ? 1 : -1) * (15 + Math.random() * 25);
+  searchBtn.style.transform = `translate(${dx}px, ${dy}px)`;
+  dodgeMsg.textContent = state.searchDodges < 3
+    ? `Button is shy today. (Dodge ${state.searchDodges}/3)`
+    : 'Button is tired. You may click it now.';
+  playBeep(300, 0.08);
+  saveState();
+}
+
+searchBtn.addEventListener('mouseenter', dodgeSearch);
+searchBtn.addEventListener('touchstart', () => {
+  if (state.searchDodges === 0) {
+    state.searchDodges = 3;
+    dodgeMsg.textContent = 'Touch detected. Button surrendered immediately.';
+  }
+}, { passive: true });
+
+searchBtn.addEventListener('click', () => {
+  const err = document.getElementById('searchErr');
+  err.style.display = 'none';
+  const fRaw = document.getElementById('fromInput').value.trim().toUpperCase();
+  const tRaw = document.getElementById('toInput').value.trim().toUpperCase();
+
+  if (fRaw.length < 3 || tRaw.length < 3) {
+    err.textContent = 'Enter both stations in REVERSE order (at least 3 letters each).';
+    err.style.display = 'block';
+    state.telemetry.failedAttempts++;
+    playBeep(180, 0.15, 'sawtooth');
+    return;
+  }
+  if (KNOWN_STATIONS.includes(fRaw)) {
+    err.textContent = `❌ Rejected! You typed "${fRaw}" forwards. Type "${fRaw.split('').reverse().join('')}" instead!`;
+    err.style.display = 'block';
+    state.telemetry.failedAttempts++;
+    playBeep(180, 0.15, 'sawtooth');
+    return;
+  }
+  if (KNOWN_STATIONS.includes(tRaw)) {
+    err.textContent = `❌ Rejected! You typed "${tRaw}" forwards. Type "${tRaw.split('').reverse().join('')}" instead!`;
+    err.style.display = 'block';
+    state.telemetry.failedAttempts++;
+    playBeep(180, 0.15, 'sawtooth');
+    return;
+  }
+
+  runPopupChain([
+    { title: 'PERMISSION 1/4', text: 'Are you sure you want to search?' },
+    { title: 'PERMISSION 2/4', text: 'Are you really sure?' },
+    { title: 'PERMISSION 3/4', text: 'Have you discussed this with your family?' },
+    { title: 'PERMISSION 4/4', text: 'What if your train is already full?' }
+  ], () => {
+    runFakeLoader([
+      'Connecting to railway headquarters...',
+      'Asking the station master...',
+      'Checking whether this train exists...',
+      'Waiting for railway approval...'
+    ], false, () => {
+      state.trainFound = true;
+      document.getElementById('routeSummary').textContent = `${state.fromTrue} → ${state.toTrue}`;
+      document.getElementById('trainResults').style.display = 'block';
+      playBeep(700, 0.12);
+      saveState();
+    });
+  });
+});
+
+document.getElementById('selectTrainBtn').addEventListener('click', () => goStep(2));
+
+/* =========================================================
+   STEP 2: SEATS (ELDERLY TAKEOVER & FREEZE)
+   ========================================================= */
+let lastSeatSwap = 0;
+function initSeatsData() {
+  if (state.seats.length) return;
+  for (let i = 1; i <= 18; i++) {
+    state.seats.push({
+      id: `S99-${i}`,
+      status: i % 5 === 0 ? 'unavailable' : 'available',
+      dodges: 0
+    });
+  }
+}
+
+function renderSeats() {
+  initSeatsData();
+  const grid = document.getElementById('coachGrid');
+  grid.innerHTML = '';
+  document.getElementById('selectedSeatLabel').textContent = state.selectedSeat || 'NONE';
+  document.getElementById('toStep3Btn').disabled = !state.selectedSeat;
+
+  // Safeguard if all seats frozen
+  const availCount = state.seats.filter(s => s.status === 'available').length;
+  if (availCount === 0 && !state.selectedSeat) {
+    state.seats.forEach(s => { if (s.status === 'frozen') s.status = 'available'; });
+    showSeatInline('👴 Sharma Ji felt guilty and unfroze the coach. Please pick a seat.');
+  }
+
+  state.seats.forEach((seat) => {
+    const btn = document.createElement('button');
+    btn.className = 'seat';
+    if (seat.id === state.selectedSeat) {
+      btn.classList.add('selected');
+      btn.textContent = `${seat.id} ✓`;
+    } else if (seat.status === 'unavailable') {
+      btn.classList.add('unavailable');
+      btn.textContent = `${seat.id} ✕`;
+      btn.disabled = true;
+    } else if (seat.status === 'elderly') {
+      btn.classList.add('elderly');
+      btn.textContent = `${seat.id} 👴`;
+      btn.disabled = true;
+    } else if (seat.status === 'frozen') {
+      btn.classList.add('frozen');
+      btn.textContent = `${seat.id} ❄️`;
+      btn.disabled = true;
+    } else {
+      btn.textContent = seat.id;
+      btn.addEventListener('mouseenter', () => {
+        // 15% disappearing seat (max 1 per 5s)
+        const now = Date.now();
+        if (now - lastSeatSwap > 5000 && Math.random() < 0.15) {
+          lastSeatSwap = now;
+          const other = state.seats.find(s => s.status === 'unavailable');
+          if (other) other.status = 'available';
+          seat.status = 'unavailable';
+          const lines = [
+            'Someone booked this seat 0.2 seconds ago.',
+            'Seat temporarily unavailable due to emotional reasons.',
+            'Seat reserved for railway staff.'
+          ];
+          showSeatInline(lines[Math.floor(Math.random() * lines.length)]);
+          renderSeats();
+          return;
+        }
+        // Magnetic dodge (max 3)
+        if (seat.dodges < 3) {
+          seat.dodges++;
+          const dx = (Math.random() - 0.5) * 26;
+          const dy = (Math.random() - 0.5) * 18;
+          btn.style.transform = `translate(${dx}px, ${dy}px)`;
+        }
+      });
+      btn.addEventListener('click', () => handleSeatClick(seat));
+    }
+    grid.appendChild(btn);
+  });
+}
+
+function showSeatInline(msg) {
+  const el = document.getElementById('seatToastInline');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function handleSeatClick(seat) {
+  // First click snatched by Sharma Ji
+  if (!state.elderlySnatched) {
+    state.elderlySnatched = true;
+    seat.status = 'elderly';
+    state.telemetry.failedAttempts++;
+    playBeep(220, 0.18, 'sawtooth');
+    showModal('👴 SEAT SNATCHED!', `Sharma Ji (Age 68) just claimed ${seat.id} while you blinked. Please choose another seat.`, [
+      { label: 'Fine, Sharma Ji...', cls: 'btn-warn', onClick: () => renderSeats() }
+    ]);
+    saveState();
+    return;
+  }
+
+  // Elderly sacrifice clause
+  showModal('👴 ELDERLY SEAT CLAUSE', `If an elderly passenger asks for ${seat.id}, you MUST give up this seat immediately. Do you agree?`, [
+    {
+      label: 'YES, I WILL STAND',
+      cls: 'btn-ok',
+      onClick: () => {
+        runPopupChain([
+          { title: 'SEAT CHECK 1/3', text: `Are you sure you want ${seat.id}?` },
+          { title: 'SEAT CHECK 2/3', text: 'What if the passenger next to you snores?' },
+          { title: 'SEAT CHECK 3/3', text: 'Would you like to reconsider your life choices?' }
+        ], () => {
+          state.selectedSeat = seat.id;
+          showSeatInline(`Seat ${seat.id} preserved. Your choices are noted.`);
+          renderSeats();
+          saveState();
+        });
+      }
+    },
+    {
+      label: "NO, IT'S MY SEAT!",
+      cls: 'btn-danger',
+      onClick: () => {
+        seat.status = 'frozen';
+        state.telemetry.failedAttempts++;
+        playBeep(150, 0.2, 'sawtooth');
+        showSeatInline(`❄️ ${seat.id} has been PERMANENTLY FROZEN for disrespecting elders. Apply for a new seat!`);
+        renderSeats();
+        saveState();
+      }
+    }
+  ]);
+}
+
+document.getElementById('toStep3Btn').addEventListener('click', () => goStep(3));
+
+/* =========================================================
+   STEP 3: SHUFFLING NAME, DATE, MONTH, PLINKO, BERTHS
+   ========================================================= */
+let step3Ready = false;
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function renderAlpha() {
+  const grid = document.getElementById('alphaGrid');
+  grid.innerHTML = '';
+  const letters = shuffle('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''));
+  letters.forEach(ch => {
+    const b = document.createElement('button');
+    b.className = 'alpha-btn';
+    b.textContent = ch;
+    b.onclick = () => {
+      if (state.passengerName.length < 24) {
+        state.passengerName += ch;
+        updateNameUI();
+        playBeep(500 + Math.random() * 200, 0.04);
+        renderAlpha(); // reshuffle every click
+        saveState();
+      }
+    };
+    grid.appendChild(b);
+  });
+}
+
+function updateNameUI() {
+  document.getElementById('nameDisplay').textContent = state.passengerName || '_';
+}
+
+document.getElementById('nameSpaceBtn').onclick = () => {
+  if (state.passengerName && !state.passengerName.endsWith(' ')) {
+    state.passengerName += ' ';
+    updateNameUI();
+    renderAlpha();
+    saveState();
+  }
+};
+document.getElementById('nameBackBtn').onclick = () => {
+  state.passengerName = state.passengerName.slice(0, -1);
+  updateNameUI();
+  saveState();
+};
+document.getElementById('nameClearBtn').onclick = () => {
+  state.passengerName = '';
+  updateNameUI();
+  renderAlpha();
+  saveState();
+};
+
+function renderDays() {
+  const g = document.getElementById('dayGrid');
+  g.innerHTML = '';
+  document.getElementById('dayPicked').textContent = state.birthDay || 'NONE';
+  shuffle(Array.from({ length: 31 }, (_, i) => i + 1)).forEach(d => {
+    const b = document.createElement('button');
+    b.className = 'btn-sm';
+    b.textContent = d;
+    if (state.birthDay === d) b.classList.add('btn-primary');
+    b.onclick = () => {
+      state.birthDay = d;
+      playBeep(560, 0.05);
+      renderDays();
+      saveState();
+    };
+    g.appendChild(b);
+  });
+}
+
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+function renderMonths() {
+  const g = document.getElementById('monthGrid');
+  g.innerHTML = '';
+  document.getElementById('monthPicked').textContent = state.birthMonth || 'NONE';
+  shuffle(MONTHS).forEach(m => {
+    const b = document.createElement('button');
+    b.className = 'btn-sm';
+    b.textContent = m;
+    if (state.birthMonth === m) b.classList.add('btn-primary');
+    b.onclick = () => {
+      state.birthMonth = m;
+      playBeep(600, 0.05);
+      renderMonths();
+      saveState();
+    };
+    g.appendChild(b);
+  });
+}
+
+function renderBerths() {
+  const row = document.getElementById('berthRow');
+  row.innerHTML = '';
+  document.getElementById('berthPicked').textContent = state.berth || 'NONE';
+  const berths = [
+    { name: 'Lower', disabled: true, msg: 'This berth is currently on vacation.' },
+    { name: 'Middle', disabled: false },
+    { name: 'Upper', disabled: true, msg: 'This berth is under maintenance since 1998.' },
+    { name: 'Side Lower', disabled: true, msg: 'This berth has been declared a historical monument.' },
+    { name: 'Side Upper', disabled: false }
+  ];
+  berths.forEach(b => {
+    const btn = document.createElement('button');
+    btn.textContent = b.name;
+    btn.className = 'berth-btn' + (b.disabled ? ' fake-disabled' : '') + (state.berth === b.name ? ' active-berth' : '');
+    btn.onclick = () => {
+      if (b.disabled) {
+        document.getElementById('berthMsg').textContent = b.msg;
+        state.telemetry.failedAttempts++;
+        playBeep(190, 0.12, 'sawtooth');
+      } else {
+        document.getElementById('berthMsg').textContent = '';
+        state.berth = b.name;
+        playBeep(640, 0.06);
+        renderBerths();
+        saveState();
+      }
+    };
+    row.appendChild(btn);
+  });
+}
+
+/* --- PLINKO BIRTH YEAR DROP (ZERO-STUCK PHYSICS + UNLIMITED TRY AGAIN) --- */
+const canvas = document.getElementById('plinkoCanvas');
+const ctx = canvas.getContext('2d');
+let pegs = [];
+let balls = [];
+let windForce = 0;
+let windTimer = 0;
+let plinkoAnim = null;
+
+function initPegs() {
+  pegs = [];
+  const rows = 6;
+  const cols = 11;
+  for (let r = 0; r < rows; r++) {
+    const y = 85 + r * 48;
+    const offset = (r % 2) * 28;
+    for (let c = 0; c < cols; c++) {
+      const x = 55 + c * 58 + offset;
+      if (x > 25 && x < canvas.width - 25) {
+        pegs.push({
+          baseX: x,
+          x,
+          y,
+          r: 6,
+          moving: (r === 2 || r === 4) && c % 2 === 0,
+          phase: c * 0.9
+        });
+      }
+    }
+  }
+}
+
+function resetPlinkoBoard(clearYear = true) {
+  balls = [];
+  if (clearYear) {
+    state.birthYear = null;
+    document.getElementById('yearPicked').textContent = 'NONE';
+    saveState();
+  }
+  document.getElementById('plinkoMsg').textContent = 'Click anywhere near the top of the black board to drop a ball.';
+}
+
+canvas.addEventListener('click', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const x = Math.max(20, Math.min(canvas.width - 20, (e.clientX - rect.left) * scaleX));
+  balls = [{
+    x,
+    y: 22,
+    vx: (Math.random() - 0.5) * 1.0, // tiny horizontal jitter [-0.5, 0.5]
+    vy: 0.5,
+    r: 9,
+    settled: false,
+    stuckFrames: 0,
+    year: null
+  }];
+  document.getElementById('plinkoMsg').textContent = '';
+  playBeep(720, 0.06);
+
+  // Random wind gust
+  if (Math.random() < 0.35) {
+    windForce = (Math.random() > 0.5 ? 1 : -1) * 0.14;
+    windTimer = 35;
+    document.getElementById('plinkoMsg').textContent = Math.random() > 0.5
+      ? '🌬️ Indian Railways weather department has intervened.'
+      : '🌬️ Unexpected wind detected. Please remain calm.';
+  }
+});
+
+document.getElementById('resetBallsBtn').onclick = () => { playBeep(400, 0.06); resetPlinkoBoard(true); };
+document.getElementById('tryAgainYearBtn').onclick = () => { playBeep(420, 0.08); resetPlinkoBoard(true); };
+
+function stepPlinko(t) {
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Year ruler at bottom
+  ctx.fillStyle = '#22c55e';
+  ctx.font = '11px monospace';
+  for (let yr = 1950; yr <= 2026; yr += 10) {
+    const px = ((yr - 1950) / 76) * (canvas.width - 40) + 20;
+    ctx.fillText(String(yr), px - 14, canvas.height - 6);
+  }
+
+  // Update & draw pegs
+  pegs.forEach(p => {
+    if (p.moving) p.x = p.baseX + Math.sin(t * 0.002 + p.phase) * 16;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = '#00ffff';
+    ctx.fill();
+  });
+
+  if (windTimer > 0) windTimer--; else windForce = 0;
+
+  // Sub-stepped physics (4 sub-steps per frame so ball never wedges)
+  balls.forEach(b => {
+    if (!b.settled) {
+      const subSteps = 4;
+      for (let s = 0; s < subSteps; s++) {
+        b.vy += 0.28 / subSteps;
+        b.vx += windForce / subSteps;
+        b.x += b.vx / subSteps;
+        b.y += b.vy / subSteps;
+
+        // Wall bounce
+        if (b.x < b.r + 4) { b.x = b.r + 4; b.vx = Math.abs(b.vx) * 0.75 + 0.4; }
+        if (b.x > canvas.width - b.r - 4) { b.x = canvas.width - b.r - 4; b.vx = -Math.abs(b.vx) * 0.75 - 0.4; }
+
+        // Peg collision
+        for (const p of pegs) {
+          const dx = b.x - p.x;
+          const dy = b.y - p.y;
+          const dist = Math.hypot(dx, dy);
+          const minDist = b.r + p.r;
+          if (dist < minDist && dist > 0.001) {
+            const nx = dx / dist;
+            const ny = dy / dist;
+            b.x = p.x + nx * (minDist + 0.5);
+            b.y = p.y + ny * (minDist + 0.5);
+            const dot = b.vx * nx + b.vy * ny;
+            b.vx = (b.vx - 1.75 * dot * nx) + (Math.random() - 0.5) * 0.6;
+            b.vy = (b.vy - 1.75 * dot * ny);
+            playBeep(300 + Math.random() * 250, 0.025);
+          }
+        }
+      }
+
+      // Anti-stuck watchdog
+      if (Math.hypot(b.vx, b.vy) < 0.35 && b.y < canvas.height - 40) {
+        b.stuckFrames++;
+        if (b.stuckFrames > 15) {
+          b.vx = (Math.random() > 0.5 ? 1 : -1) * 2.2;
+          b.vy = 1.5;
+          b.stuckFrames = 0;
+        }
+      } else {
+        b.stuckFrames = 0;
+      }
+
+      // Floor landing
+      if (b.y >= canvas.height - 26) {
+        // 1 in 6 rejection
+        if (!state.demoMode && Math.random() < 0.16) {
+          b.vy = -8;
+          b.vx = (Math.random() - 0.5) * 6;
+          document.getElementById('plinkoMsg').textContent = '❌ Birth year verification unsuccessful. Ball rejected! Drop again.';
+          playBeep(170, 0.18, 'sawtooth');
+          return;
+        }
+        b.y = canvas.height - 26;
+        b.settled = true;
+        const ratio = Math.max(0, Math.min(1, (b.x - 20) / (canvas.width - 40)));
+        b.year = Math.round(1950 + ratio * 76);
+        state.birthYear = b.year;
+        document.getElementById('yearPicked').textContent = b.year;
+        playBeep(880, 0.12);
+        saveState();
+
+        // Optional fake jackpot banner
+        if (Math.random() < 0.25) {
+          showToast('🎉 JACKPOT! YOUR BIRTH YEAR IS 1998! ...Oops, that was your lucky number.');
+        }
+
+        // Year Correction Department popup (ALWAYS allows unlimited Try Again)
+        showModal(
+          'YEAR CORRECTION DEPARTMENT',
+          `You landed on ${b.year}. Are you certain you were born in ${b.year}? Our records indicate you might be older.`,
+          [
+            {
+              label: `YES, CONFIRM ${b.year}`,
+              cls: 'btn-ok',
+              onClick: () => {
+                document.getElementById('plinkoMsg').textContent = `✅ Birth year ${b.year} confirmed (still suspicious).`;
+              }
+            },
+            {
+              label: '🔄 TRY AGAIN (Not My Birth Year)',
+              cls: 'btn-danger',
+              onClick: () => { resetPlinkoBoard(true); }
+            }
+          ]
+        );
+      }
+    }
+
+    // Draw ball
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+    ctx.fillStyle = '#ff00ff';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+
+    if (b.settled && b.year) {
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(b.x - 24, b.y - 32, 48, 18);
+      ctx.fillStyle = '#000';
+      ctx.font = 'bold 12px monospace';
+      ctx.fillText(String(b.year), b.x - 16, b.y - 19);
+    }
+  });
+
+  plinkoAnim = requestAnimationFrame(stepPlinko);
+}
+
+function initStep3() {
+  updateNameUI();
+  renderAlpha();
+  renderDays();
+  renderMonths();
+  renderBerths();
+  document.getElementById('yearPicked').textContent = state.birthYear || 'NONE';
+  if (!step3Ready) {
+    step3Ready = true;
+    initPegs();
+    plinkoAnim = requestAnimationFrame(stepPlinko);
+  }
+}
+
+document.getElementById('toStep4Btn').addEventListener('click', () => {
+  const err = document.getElementById('step3Err');
+  err.style.display = 'none';
+  if (!state.passengerName.trim() || !state.birthDay || !state.birthMonth || !state.birthYear || !state.berth) {
+    err.textContent = 'Complete Name, Birth Day, Month, Birth Year (Plinko), and Berth before continuing.';
+    err.style.display = 'block';
+    state.telemetry.failedAttempts++;
+    playBeep(180, 0.14, 'sawtooth');
+    return;
+  }
+  goStep(4);
+});
+
+/* =========================================================
+   STEP 4: TERMS & SCROLL-SPEED DETECTION
+   ========================================================= */
+let lastScrollTop = 0;
+let lastScrollTime = 0;
+function initStep4() {
+  const box = document.getElementById('termsBox');
+  if (!box.innerHTML.trim()) {
+    let html = '';
+    const clauses = [
+      'The passenger agrees not to blame the website for emotional damage.',
+      'All delays caused by this website are officially considered railway experiences.',
+      'The user accepts responsibility for all disappearing buttons.',
+      'Chintu is legally classified as an emotional support hazard.',
+      'Tea breaks by the payment server are protected under railway heritage law.'
+    ];
+    for (let i = 1; i <= 24; i++) {
+      html += `<p><strong>Clause ${i}.</strong> ${clauses[i % clauses.length]} By scrolling past this paragraph at a respectful pace, you acknowledge that Indian Railways owes you nothing except character development.</p>`;
+    }
+    box.innerHTML = html;
+  }
+  document.getElementById('acceptTermsBtn').disabled = !state.termsAccepted;
+}
+
+document.getElementById('termsBox').addEventListener('scroll', (e) => {
+  const box = e.target;
+  const now = performance.now();
+  const dt = Math.max(16, now - lastScrollTime);
+  const dy = Math.abs(box.scrollTop - lastScrollTop);
+  const speed = dy / dt; // px per ms
+
+  if (lastScrollTime && speed > 4.5 && box.scrollTop > 120) {
+    box.scrollTop = 0;
+    const msgs = [
+      'You are reading too fast.',
+      'Please respect the terms and conditions.',
+      'Indian Railways believes you skipped something.'
+    ];
+    const w = document.getElementById('scrollWarn');
+    w.textContent = '⚠️ ' + msgs[Math.floor(Math.random() * msgs.length)];
+    w.style.display = 'block';
+    state.telemetry.failedAttempts++;
+    playBeep(200, 0.14, 'sawtooth');
+  } else if (box.scrollTop + box.clientHeight >= box.scrollHeight - 12) {
+    state.termsAccepted = true;
+    document.getElementById('acceptTermsBtn').disabled = false;
+    document.getElementById('scrollWarn').style.display = 'none';
+    saveState();
+  }
+  lastScrollTop = box.scrollTop;
+  lastScrollTime = now;
+});
+
+document.getElementById('acceptTermsBtn').addEventListener('click', () => {
+  runPopupChain([
+    { title: 'LEGAL CHECK 1/4', text: 'Have you read all 47 pages?' },
+    { title: 'LEGAL CHECK 2/4', text: 'Do you understand the consequences?' },
+    { title: 'LEGAL CHECK 3/4', text: 'Are you accepting these terms voluntarily?' },
+    { title: 'LEGAL CHECK 4/4', text: 'Final warning: All delays are officially railway experiences. Accept?', yes: 'I Accept', no: 'I Accept Reluctantly' }
+  ], () => goStep(5));
+});
+
+/* =========================================================
+   STEP 5: PIN RESHUFFLE & VISIBLE 1234 TROLL OTP WHEEL
+   ========================================================= */
+let wheelSpinning = false;
+let wheelValue = null;
+
+function initStep5() {
+  renderPinPad();
+  updatePinUI();
+  updateOtpUI();
+}
+
+function renderPinPad() {
+  const pad = document.getElementById('pinKeypad');
+  pad.innerHTML = '';
+  shuffle([0,1,2,3,4,5,6,7,8,9]).forEach(n => {
+    const b = document.createElement('button');
+    b.textContent = n;
+    b.onclick = () => {
+      if (state.pin.length < 4) {
+        state.pin += String(n);
+        playBeep(540, 0.05);
+        updatePinUI();
+        renderPinPad();
+        saveState();
+      }
+    };
+    pad.appendChild(b);
+  });
+}
+
+function updatePinUI() {
+  const dots = state.pin.split('').map(() => '●').join(' ');
+  const blanks = Array(4 - state.pin.length).fill('_').join(' ');
+  document.getElementById('pinDisplay').textContent = (dots + ' ' + blanks).trim();
+  if (state.pin.length === 4) {
+    document.getElementById('pinStage').style.display = 'none';
+    document.getElementById('otpStage').style.display = 'block';
+  } else {
+    document.getElementById('pinStage').style.display = 'block';
+    document.getElementById('otpStage').style.display = 'none';
+  }
+}
+
+document.getElementById('pinClearBtn').onclick = () => {
+  state.pin = '';
+  updatePinUI();
+  renderPinPad();
+  saveState();
+};
+
+function updateOtpUI() {
+  const disp = state.otpApproved.map(d => d ?? '_').join(' ');
+  document.getElementById('otpProgress').textContent = disp;
+  if (state.otpIndex >= 4) {
+    document.getElementById('otpDigitLabel').textContent = 'OTP VERIFIED!';
+    document.getElementById('spinOtpBtn').disabled = true;
+    document.getElementById('approveOtpBtn').disabled = true;
+    document.getElementById('payNowBtn').style.display = 'inline-block';
+  } else {
+    document.getElementById('otpDigitLabel').textContent = `Digit ${state.otpIndex + 1} of 4`;
+    document.getElementById('spinOtpBtn').disabled = false;
+    document.getElementById('payNowBtn').style.display = 'none';
+  }
+}
+
+function spinOtpWheel() {
+  if (wheelSpinning || state.otpIndex >= 4) return;
+  wheelSpinning = true;
+  document.getElementById('approveOtpBtn').disabled = true;
+  document.getElementById('otpMsg').textContent = 'Spinning...';
+  state.otpSpinsForDigit++;
+
+  const target = state.otpDigits[state.otpIndex];
+  const guaranteedSpin = state.demoMode ? 2 : 4;
+  let finalDigit;
+
+  if (state.otpSpinsForDigit >= guaranteedSpin) {
+    finalDigit = target;
+  } else {
+    // Troll near-miss (never lands on target on early spins)
+    const wrong = ['0','1','2','3','4','5','6','7','8','9'].filter(d => d !== target);
+    finalDigit = wrong[Math.floor(Math.random() * wrong.length)];
+  }
+
+  const wheel = document.getElementById('otpWheel');
+  const duration = state.demoMode ? 700 : 1400;
+  const start = performance.now();
+
+  function tick(now) {
+    if (now - start < duration) {
+      wheel.textContent = Math.floor(Math.random() * 10);
+      playBeep(350 + Math.random() * 200, 0.02);
+      requestAnimationFrame(tick);
+    } else {
+      wheel.textContent = finalDigit;
+      wheelValue = finalDigit;
+      document.getElementById('wheelLanded').textContent = finalDigit;
+      document.getElementById('approveOtpBtn').disabled = false;
+      wheelSpinning = false;
+      document.getElementById('otpMsg').textContent = finalDigit === target
+        ? '🎯 Finally! Click APPROVE DIGIT.'
+        : '😈 So close! Spin again (or try approving if you dare).';
+      playBeep(finalDigit === target ? 820 : 260, 0.1);
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+function approveOtpDigit() {
+  if (wheelSpinning || wheelValue === null || state.otpIndex >= 4) return;
+  const target = state.otpDigits[state.otpIndex];
+  if (wheelValue === target) {
+    state.otpApproved[state.otpIndex] = target;
+    state.otpIndex++;
+    state.otpSpinsForDigit = 0;
+    wheelValue = null;
+    document.getElementById('wheelLanded').textContent = '—';
+    document.getElementById('approveOtpBtn').disabled = true;
+    document.getElementById('otpMsg').textContent = state.otpIndex < 4
+      ? `Digit approved! Only ${4 - state.otpIndex} more struggles remaining.`
+      : '✅ OTP verified! You may now suffer through payment.';
+    playBeep(880, 0.12);
+    updateOtpUI();
+    saveState();
+  } else {
+    state.telemetry.failedAttempts++;
+    document.getElementById('otpMsg').textContent = '❌ Wrong number! Indian Railways is disappointed.';
+    playBeep(160, 0.18, 'sawtooth');
+    saveState();
+  }
+}
+
+document.getElementById('spinOtpBtn').onclick = spinOtpWheel;
+document.getElementById('approveOtpBtn').onclick = approveOtpDigit;
+document.addEventListener('keydown', (e) => {
+  if (state.step === 5 && document.getElementById('otpStage').style.display !== 'none') {
+    if (e.code === 'Space') { e.preventDefault(); spinOtpWheel(); }
+    if (e.code === 'Enter') { e.preventDefault(); approveOtpDigit(); }
+  }
+});
+
+document.getElementById('payNowBtn').onclick = () => {
+  runPopupChain([
+    { title: 'PAYMENT 1/4', text: 'Are you sure you want to pay?' },
+    { title: 'PAYMENT 2/4', text: 'This money could have bought you snacks.' },
+    { title: 'PAYMENT 3/4', text: 'Are you financially and emotionally prepared?' },
+    { title: 'PAYMENT 4/4', text: 'Last chance to save your fictional money.' }
+  ], () => attemptPayment());
+};
+
+function attemptPayment() {
+  runFakeLoader([
+    'Negotiating with payment server...',
+    'Asking railway uncle for permission...',
+    'Checking your bank balance emotionally...',
+    "Waiting for the payment department's tea break to end..."
+  ], true, () => {
+    // 1 in 4 fake failure (max 2 in a row)
+    if (!state.demoMode && state.paymentFails < 2 && Math.random() < 0.28) {
+      state.paymentFails++;
+      state.telemetry.errors++;
+      state.telemetry.patienceLost++;
+      saveState();
+      const reasons = [
+        'Payment failed due to excessive happiness.',
+        'Bank server is currently having a nap.',
+        'Your payment is being reviewed by the tea department.'
+      ];
+      showModal('PAYMENT FAILED', reasons[Math.floor(Math.random() * reasons.length)], [
+        { label: 'Retry Payment', cls: 'btn-warn', onClick: () => attemptPayment() }
+      ]);
+      return;
+    }
+    state.bookingRef = 'IRCTC-HELL-' + Math.floor(100000 + Math.random() * 900000);
+    saveState();
+    runFakeLoader([
+      'Generating your ticket...',
+      'Printing your ticket...',
+      'Asking the ticket printer to cooperate...',
+      'Almost there...'
+    ], false, () => goStep(6));
+  });
+}
+
+/* =========================================================
+   FAKE 99% LOADER (FEATURE 17)
+   ========================================================= */
+function runFakeLoader(messages, hangAt99, onDone) {
+  const ov = document.getElementById('loadingOverlay');
+  const fill = document.getElementById('loadFill');
+  const pctEl = document.getElementById('loadPct');
+  const msgEl = document.getElementById('loadMsg');
+  ov.classList.add('show');
+
+  let pct = 0;
+  let mIdx = 0;
+  msgEl.textContent = messages[0];
+
+  const stepMs = state.demoMode ? 180 : 350;
+  const iv = setInterval(() => {
+    if (pct < 99) {
+      pct = Math.min(99, pct + 18);
+      fill.style.width = pct + '%';
+      pctEl.textContent = pct + '%';
+      mIdx = (mIdx + 1) % messages.length;
+      msgEl.textContent = messages[mIdx];
+    } else {
+      clearInterval(iv);
+      if (hangAt99) {
+        setTimeout(() => {
+          fill.style.width = '98%';
+          pctEl.textContent = '98%';
+          msgEl.textContent = 'Dropped to 98% for dramatic effect...';
+          setTimeout(() => {
+            fill.style.width = '100%';
+            pctEl.textContent = '100%';
+            setTimeout(() => { ov.classList.remove('show'); onDone(); }, 350);
+          }, state.demoMode ? 900 : 2200);
+        }, state.demoMode ? 700 : 1800);
+      } else {
+        fill.style.width = '100%';
+        pctEl.textContent = '100%';
+        setTimeout(() => { ov.classList.remove('show'); onDone(); }, 350);
+      }
+    }
+  }, stepMs);
+}
+
+/* =========================================================
+   STEP 6: CONFIRMATION & PNG CANVAS EXPORTS
+   ========================================================= */
+function renderConfirmation() {
+  const age = state.birthYear ? (2026 - state.birthYear) : '??';
+  document.getElementById('ticketPreview').innerHTML = `
+    <div class="pixel" style="font-size:0.85rem;color:var(--rail-blue);margin-bottom:8px;">MOCK RAILWAY TICKET (FICTIONAL DEMO)</div>
+    <div><strong>Ref:</strong> ${state.bookingRef}</div>
+    <div><strong>Passenger:</strong> ${state.passengerName} (DOB: ${state.birthDay} ${state.birthMonth} ${state.birthYear}, Age: ${age})</div>
+    <div><strong>Route:</strong> ${state.fromTrue} → ${state.toTrue} • Train 12952 Tatkal Express of Suffering</div>
+    <div><strong>Seat &amp; Berth:</strong> ${state.selectedSeat} (${state.berth})</div>
+  `;
+
+  document.getElementById('certPreview').innerHTML = `
+    <div class="pixel" style="font-size:1rem;color:#b45309;">CONGRATULATIONS!</div>
+    <p>You successfully booked a train ticket despite our best efforts to stop you.</p>
+    <p><strong>Total Clicks:</strong> ${state.telemetry.clicks} • <strong>Failed Attempts:</strong> ${state.telemetry.failedAttempts} • <strong>Errors:</strong> ${state.telemetry.errors} • <strong>Chintu Fights:</strong> ${state.telemetry.chintuFights}</p>
+    <p><strong>Patience Remaining:</strong> 0% • <strong>Booking Survival Score:</strong> 100%</p>
+    <p style="font-style:italic">"Thank you for choosing IRCTC-HELL. We apologize for absolutely nothing."</p>
+  `;
+}
+
+function downloadCanvasPng(filename, drawFn) {
+  const c = document.createElement('canvas');
+  c.width = 800;
+  c.height = 460;
+  const g = c.getContext('2d');
+  drawFn(g, c.width, c.height);
+  const a = document.createElement('a');
+  a.download = filename;
+  a.href = c.toDataURL('image/png');
+  a.click();
+}
+
+document.getElementById('downloadTicketBtn').onclick = () => {
+  downloadCanvasPng('irctc-hell-ticket.png', (g, w, h) => {
+    g.fillStyle = '#eff6ff'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#003580'; g.lineWidth = 8; g.strokeRect(16, 16, w - 32, h - 32);
+    g.fillStyle = '#003580'; g.fillRect(16, 16, w - 32, 74);
+    g.fillStyle = '#ffffff'; g.font = 'bold 26px monospace';
+    g.fillText('IRCTC-HELL • MOCK TATKAL TICKET', 40, 62);
+    g.fillStyle = '#1a1a2e'; g.font = '22px monospace';
+    g.fillText(`PNR / REF : ${state.bookingRef}`, 44, 140);
+    g.fillText(`PASSENGER : ${state.passengerName}`, 44, 185);
+    g.fillText(`DOB       : ${state.birthDay} ${state.birthMonth} ${state.birthYear}`, 44, 230);
+    g.fillText(`ROUTE     : ${state.fromTrue} -> ${state.toTrue}`, 44, 275);
+    g.fillText(`SEAT      : ${state.selectedSeat} (${state.berth})`, 44, 320);
+    g.fillStyle = '#dc2626'; g.font = 'bold 18px monospace';
+    g.fillText('FICTIONAL HACKATHON DEMONSTRATION — NOT A VALID TICKET', 44, 405);
+  });
+};
+
+document.getElementById('downloadCertBtn').onclick = () => {
+  downloadCanvasPng('irctc-hell-survival-certificate.png', (g, w, h) => {
+    g.fillStyle = '#fffbeb'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#b45309'; g.lineWidth = 10; g.strokeRect(18, 18, w - 36, h - 36);
+    g.fillStyle = '#b45309'; g.font = 'bold 34px monospace';
+    g.fillText('SURVIVAL CERTIFICATE', 190, 82);
+    g.fillStyle = '#1a1a2e'; g.font = '22px monospace';
+    g.fillText(`Awarded to: ${state.passengerName || 'BRAVE PASSENGER'}`, 60, 145);
+    g.fillText(`Total Clicks: ${state.telemetry.clicks}   |   Failed Attempts: ${state.telemetry.failedAttempts}`, 60, 200);
+    g.fillText(`Errors Hit: ${state.telemetry.errors}     |   Chintu Fights: ${state.telemetry.chintuFights}`, 60, 245);
+    g.fillText('Patience Remaining: 0%  |  Survival Score: 100%', 60, 290);
+    g.fillStyle = '#6c2bd9'; g.font = 'italic 20px sans-serif';
+    g.fillText('"We apologize for absolutely nothing." — IRCTC-HELL', 150, 380);
+  });
+};
+
+/* =========================================================
+   CHINTU CHATBOT (35+ NON-REPEATING REPLIES)
+   ========================================================= */
+const CHINTU_POOL = [
+  'Have you tried turning your patience off and on again?',
+  'This error is most likely caused by incorrect user behaviour.',
+  'Your issue has been escalated to Senior Manager. You are now speaking to Junior Manager.',
+  'Can you explain what you mean by "booking"?',
+  'Please wait 47 business days while I ignore this.',
+  'Our servers are currently on a tea break. Please respect chai time.',
+  'I checked the database. It laughed at you.',
+  'Have you tried clicking harder?',
+  'That sounds like a you problem, honestly.',
+  'I have forwarded your complaint to the nearest samosa stall.',
+  'Are you sure you even want to travel?',
+  'Please maintain decorum. Chintu is emotionally sensitive.',
+  'You are already talking to our most advanced human-like system.',
+  'Try typing with your eyes closed for better luck.',
+  'According to railway rule 404B, we are never wrong.',
+  'Have you consulted your astrologer before booking Tatkal?',
+  'I have solved your issue! (Nothing was changed.)',
+  'Your ticket is Schrödinger’s ticket: booked and not booked.',
+  'Interesting. Let me do absolutely nothing about that.',
+  'Please read our 47-page FAQ before breathing near the keyboard.',
+  'Error: User expectations too high.',
+  'Sharma Ji never complains this much.',
+  'Have you tried walking to your destination instead?',
+  'My supervisor is currently napping on Berth 42.',
+  'Thank you for your feedback. It has been shredded.'
+];
+const usedChintu = new Set();
+let chintuCloseTries = 0;
+
+document.getElementById('chintuFab').onclick = () => {
+  document.getElementById('chintuBox').classList.toggle('open');
+  chintuCloseTries = 0;
+};
+document.getElementById('chintuClose').onclick = () => {
+  if (chintuCloseTries === 0) {
+    chintuCloseTries++;
+    addChintuMsg('bot', 'Are you sure you want to abandon your only source of hope? Chintu will miss you.');
+  } else {
+    document.getElementById('chintuBox').classList.remove('open');
+    chintuCloseTries = 0;
+  }
+};
+
+function addChintuMsg(role, text) {
+  const box = document.getElementById('chintuMsgs');
+  const d = document.createElement('div');
+  d.className = 'msg ' + role;
+  d.textContent = text;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+}
+
+function sendChintu() {
+  const inp = document.getElementById('chintuInput');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = '';
+  addChintuMsg('user', txt);
+  state.telemetry.chintuFights++;
+  saveState();
+
+  const typing = document.createElement('div');
+  typing.className = 'msg bot';
+  typing.textContent = 'Chintu is typing...';
+  const box = document.getElementById('chintuMsgs');
+  box.appendChild(typing);
+  box.scrollTop = box.scrollHeight;
+
+  const delay = state.demoMode ? 1200 : 3500;
+  setTimeout(() => {
+    typing.remove();
+    const low = txt.toLowerCase();
+    let reply;
+    if (low.includes('urgent')) {
+      reply = 'We understand your urgency. Please remain patient for 47 business days.';
+    } else if (low.includes('human') || low.includes('agent')) {
+      reply = 'You are already talking to our most advanced human-like system.';
+    } else {
+      const avail = CHINTU_POOL.filter(r => !usedChintu.has(r));
+      if (avail.length) {
+        reply = avail[Math.floor(Math.random() * avail.length)];
+        usedChintu.add(reply);
+      } else {
+        reply = `Can you explain what you mean by "${txt.slice(0, 18)}"?`;
+      }
+    }
+    addChintuMsg('bot', reply);
+    playBeep(480, 0.05);
+  }, delay);
+}
+
+document.getElementById('chintuSend').onclick = sendChintu;
+document.getElementById('chintuInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') sendChintu();
+});
+
+/* =========================================================
+   GLOBAL CHAOS (NOTIFICATIONS, QUAKE, BSOD, THEME)
+   ========================================================= */
+let bsodTriggered = false;
+function triggerEarthquake() {
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+  document.body.classList.add('earthquake');
+  showToast('⚠️ System layout optimization in progress.');
+  setTimeout(() => document.body.classList.remove('earthquake'), 450);
+}
+
+function triggerBSOD() {
+  document.getElementById('bsod').classList.add('show');
+  playBeep(120, 0.4, 'sawtooth');
+  setTimeout(() => {
+    document.getElementById('bsod').classList.remove('show');
+    showToast('Systems restored. Your data survived!');
+  }, state.demoMode ? 2200 : 3500);
+}
+
+function triggerThemeBetrayal(forceTerminal = false) {
+  const cls = forceTerminal || Math.random() > 0.4 ? 'terminal-theme' : 'dark-betrayal';
+  document.body.classList.add(cls);
+  showToast('🖥️ Legacy Railway Terminal Mode activated briefly.');
+  setTimeout(() => document.body.classList.remove(cls), 5000);
+}
+
+const NOTIFS = [
+  'A passenger somewhere just cancelled their ticket.',
+  'Your booking is 0.001% closer to completion.',
+  'Railway officials have noticed your struggle.',
+  'A train has departed. We do not know which one.'
+];
+setInterval(() => {
+  if (state.step < 6) showToast(NOTIFS[Math.floor(Math.random() * NOTIFS.length)]);
+}, 14000);
+
+setInterval(() => {
+  if (state.step < 6 && Math.random() < 0.4) triggerEarthquake();
+}, 24000);
+
+setInterval(() => {
+  if (!bsodTriggered && state.step >= 2 && state.step <= 5 && Math.random() < 0.08) {
+    bsodTriggered = true;
+    triggerBSOD();
+  }
+}, 30000);
+
+// Boot
+updateDemoUI();
+goStep(state.step);
+</script>
+</body>
+</html>
